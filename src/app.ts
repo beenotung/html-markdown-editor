@@ -617,7 +617,7 @@ function applyStyleIfNotSet(element: HTMLElement, pairs: StylePair[]) {
 }
 
 function isTableCellEmpty(cell: HTMLTableCellElement) {
-  return !cell.innerText.trim()
+  return isEmptyNode(cell)
 }
 
 function deleteEmptyTableRowsAndCols(table: HTMLTableElement) {
