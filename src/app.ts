@@ -276,6 +276,31 @@ function normalizeTableCells(container: HTMLElement) {
         changed = true
       }
 
+      // remove leading <br> and empty text nodes
+      for (let i = 0; i < cell.childNodes.length; i++) {
+        let child = cell.childNodes[i]
+        if (isEmptyNode(child)) {
+          child.remove()
+          changed = true
+          i--
+          continue
+        }
+        if (child instanceof Comment) continue
+        break
+      }
+
+      // remove tailing <br> and empty text nodes
+      for (let i = cell.childNodes.length - 1; i >= 0; i--) {
+        let child = cell.childNodes[i]
+        if (isEmptyNode(child)) {
+          child.remove()
+          changed = true
+          continue
+        }
+        if (child instanceof Comment) continue
+        break
+      }
+
       // unwrap sole-child div/p in the cell
       if (cell.childNodes.length !== 1) return
       let child = cell.firstElementChild
@@ -287,6 +312,21 @@ function normalizeTableCells(container: HTMLElement) {
       changed = true
     })
   }
+}
+
+let nonEmptyTags = ['video', 'audio', 'img', 'svg', 'iframe', 'input']
+
+function isEmptyNode(node: Node): boolean {
+  if (node instanceof HTMLBRElement) return true
+  if (node instanceof Text) return node.textContent.trim().length === 0
+  if (node instanceof HTMLElement) {
+    let tagName = node.tagName.toLowerCase()
+    if (nonEmptyTags.includes(tagName)) return false
+    for (let child of node.childNodes) {
+      if (!isEmptyNode(child)) return false
+    }
+  }
+  return true
 }
 
 function normalizeHtmlForMarkdown(container: HTMLElement) {
